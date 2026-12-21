@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Multi-Wave Mixing &amp; Photon Formation Observatory</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-5: #b4c6e7;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --sky-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-border: color-mix(in srgb, var(--primary) 40%, transparent);
+      --mint-border: color-mix(in srgb, var(--data-3) 38%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 40%, transparent);
+      --envelope-fill: color-mix(in srgb, var(--primary) 10%, transparent);
+
+      /* Shared semantic and focus tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Type scale (Focused Tool tuned for EB Garamond) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .hero-title-group {
+      max-width: 68ch;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background-color: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+    }
+    .btn-armed {
+      background-color: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--brass-border);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: var(--mint-border);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      padding: var(--space-md);
+    }
+
+    /* Presentation Slide Deck */
+    .slide-deck {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .slide-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .slide-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .slide-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .slide-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .slide-tab[aria-selected="true"] {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .slide-arrows {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .slide-body-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .slide-heading {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .slide-copy {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .slide-equation-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .math-line {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .slide-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* KPI / Telemetry Row */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.15rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    /* Main Simulator Split */
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Control Rail */
+    .control-rail {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .segmented-group {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .segmented-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+      font-weight: 600;
+    }
+    .seg-btn-sky[aria-pressed="true"] {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+
+    /* Slider & Number Fields */
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 32px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+      margin: 0;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    input[type="number"]:disabled,
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Wave Cards */
+    .wave-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .wave-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .wave-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .swatch-w1 { background-color: var(--data-1); }
+    .swatch-w2 { background-color: var(--data-2); }
+    .swatch-w3 { background-color: var(--data-3); }
+    .swatch-w4 { background-color: var(--data-4); }
+    .swatch-w5 { background-color: var(--data-5); }
+
+    .wave-mini-sliders {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Observation Wells & Charts */
+    .viz-column {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-wrap-main {
+      min-height: 310px;
+      height: 310px;
+      width: 100%;
+    }
+    .canvas-wrap-chamber {
+      min-height: 120px;
+      height: 120px;
+      width: 100%;
+    }
+    .canvas-wrap-sub {
+      min-height: 225px;
+      height: 225px;
+      width: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-line {
+      width: 16px;
+      height: 2px;
+      display: inline-block;
+    }
+    .line-total { background-color: var(--data-2); }
+    .line-env { background-color: var(--data-1); }
+    .line-photon { background-color: var(--data-3); }
+    .line-context { background-color: var(--data-context); }
+
+    .analytical-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Game Missions Console */
+    .missions-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .mission-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .mission-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .mission-btn[aria-selected="true"] {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .mission-btn.is-solved {
+      border-color: var(--mint-border);
+      color: var(--data-3);
+    }
+    .mission-detail {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .mission-progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+    .mission-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      width: 0%;
+    }
+    .mission-progress-fill.complete {
+      background: var(--data-3);
+    }
+
+    /* Footer Sources */
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container & Responsive Queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 680px) {
+      .analytical-pair { grid-template-columns: 1fr; }
+      .slide-body-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .sim-workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .segmented-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slide-body-grid { grid-template-columns: 1fr; }
+      .analytical-pair { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- Header -->
+    <header class="hero-header">
+      <div class="hero-title-group">
+        <h1 class="title">Multi-Wave Mixing &amp; Photon <em>Formation</em> Observatory</h1>
+        <div class="deck-brass">NONLINEAR OPTICS SIMULATOR · 2- TO 5-WAVE ENVELOPES &amp; PHASE MATCHING</div>
+        <p class="hero-lede">
+          Explore coherent wave superposition, beat envelope generation, and photon conversion efficiency across
+          dispersive (finite <em>n</em>) and non-dispersive (<em>n</em> = 0) optical media.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="badge badge-mint" id="mission-score-badge">0 / 5 Missions Solved</span>
+        <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlayback()">Pause Waves</button>
+        <button type="button" class="btn" id="btn-reset" onclick="handleReset(this)">Reset Lab</button>
+      </div>
+    </header>
+
+    <!-- Interactive Presentation Slide Deck -->
+    <section class="slide-deck card-wrapper" aria-label="Interactive Presentation Slides">
+      <div class="slide-nav-row">
+        <div class="slide-tabs" role="tablist" aria-label="Presentation Slides">
+          <button type="button" class="slide-tab" role="tab" id="tab-slide-0" aria-selected="true" onclick="selectSlide(0)">01 · Superposition &amp; Envelopes</button>
+          <button type="button" class="slide-tab" role="tab" id="tab-slide-1" aria-selected="false" onclick="selectSlide(1)">02 · 3-Wave χ⁽²⁾ Mixing</button>
+          <button type="button" class="slide-tab" role="tab" id="tab-slide-2" aria-selected="false" onclick="selectSlide(2)">03 · 4-Wave Mixing &amp; WDM</button>
+          <button type="button" class="slide-tab" role="tab" id="tab-slide-3" aria-selected="false" onclick="selectSlide(3)">04 · 5-Wave Compression</button>
+          <button type="button" class="slide-tab" role="tab" id="tab-slide-4" aria-selected="false" onclick="selectSlide(4)">05 · n=0 vs Finite n</button>
+        </div>
+        <div class="slide-arrows">
+          <button type="button" class="btn" id="btn-prev-slide" onclick="stepSlide(-1)">Prev Slide</button>
+          <button type="button" class="btn" id="btn-next-slide" onclick="stepSlide(1)">Next Slide</button>
+        </div>
+      </div>
+
+      <div class="slide-body-grid">
+        <div>
+          <h2 class="slide-heading" id="slide-title">Slide 1: Wave Superposition &amp; Beat Envelope Generation</h2>
+          <p class="slide-copy" id="slide-description">
+            When two optical frequencies f₁ and f₂ co-propagate, their amplitudes add linearly to form a rapid carrier wave bounded by a slowly varying beat envelope at Δf = |f₂ − f₁|. In a Kerr medium, refractive index modulation generates sidebands at 2f₁ − f₂ and 2f₂ − f₁.
+          </p>
+        </div>
+        <div class="slide-equation-box">
+          <div class="coord-label" id="slide-eq-label">GOVERNING RELATIONS</div>
+          <div class="math-line" id="slide-eq-1">E(z,t) = A₁ cos(k₁z − ω₁t + φ₁) + A₂ cos(k₂z − ω₂t + φ₂)</div>
+          <div class="math-line" id="slide-eq-2">Δk = k_out − (2k₁ − k₂) · η = sinc²(Δk·L / 2)</div>
+        </div>
+      </div>
+
+      <div class="slide-footer-actions">
+        <span class="coord-label" id="slide-takeaway">SLIDE PRESET LINKED · ADJUST ANY SLIDER BELOW TO EXPERIMENT</span>
+        <button type="button" class="btn" onclick="applyCurrentSlidePreset()">Load Slide Parameters into Simulator</button>
+      </div>
+    </section>
+
+    <!-- Live Telemetry Row (Lead with Outputs) -->
+    <section class="telemetry-grid" aria-label="Live Photon Formation Telemetry">
+      <div class="metric-tile">
+        <div class="metric-label">Photon Formation Efficiency (η)</div>
+        <div class="metric-value" id="readout-efficiency">100.0%</div>
+        <div class="metric-sub">
+          <span id="readout-sinc-formula">sinc²(0.000)</span>
+          <span class="badge badge-mint" id="badge-phase-status">Phase-Locked</span>
+        </div>
+      </div>
+
+      <div class="metric-tile">
+        <div class="metric-label">Phase Mismatch (Δk)</div>
+        <div class="metric-value" id="readout-dk">0.000 rad/mm</div>
+        <div class="metric-sub">
+          <span id="readout-medium-regime">Non-Dispersive (n = 0)</span>
+          <span id="readout-dkl">Δk·L/2 = 0.00</span>
+        </div>
+      </div>
+
+      <div class="metric-tile">
+        <div class="metric-label">Coherence Length (L_c)</div>
+        <div class="metric-value" id="readout-lc">∞ (Ideal)</div>
+        <div class="metric-sub">
+          <span id="readout-lc-note">Full crystal length contributes</span>
+        </div>
+      </div>
+
+      <div class="metric-tile">
+        <div class="metric-label">Generated Photon Frequency (f_out)</div>
+        <div class="metric-value" id="readout-fout">2.00 units</div>
+        <div class="metric-sub">
+          <span id="readout-mix-channel">DFG: 2f₁ − f₂</span>
+          <span id="readout-peak-env">Peak Env: 1.80</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Simulator Workspace -->
+    <main class="sim-workspace">
+
+      <!-- Left Control Rail -->
+      <aside class="control-rail panel" aria-label="Simulation Controls">
+        <div>
+          <h2 class="section-title">Mixing Controls</h2>
+          <div class="deck-brass">INTERACTING WAVES &amp; MEDIUM DISPERSION</div>
+        </div>
+
+        <!-- Mixing Order -->
+        <div class="control-field">
+          <span class="control-label">Mixing Order (N-Wave)</span>
+          <div class="segmented-group" role="group" aria-label="Select Mixing Order">
+            <button type="button" class="seg-btn" id="btn-mix-2" aria-pressed="true" onclick="setMixingOrder(2)">2-Wave</button>
+            <button type="button" class="seg-btn" id="btn-mix-3" aria-pressed="false" onclick="setMixingOrder(3)">3-Wave</button>
+            <button type="button" class="seg-btn" id="btn-mix-4" aria-pressed="false" onclick="setMixingOrder(4)">4-Wave</button>
+            <button type="button" class="seg-btn" id="btn-mix-5" aria-pressed="false" onclick="setMixingOrder(5)">5-Wave</button>
+          </div>
+        </div>
+
+        <!-- Mixing Channel (DFG vs SFG) -->
+        <div class="control-field">
+          <span class="control-label">Conversion Channel</span>
+          <div class="segmented-two" role="group" aria-label="Select Conversion Channel">
+            <button type="button" class="seg-btn seg-btn-sky" id="btn-chan-dfg" aria-pressed="true" onclick="setChannelMode('DFG')">Difference (DFG)</button>
+            <button type="button" class="seg-btn seg-btn-sky" id="btn-chan-sfg" aria-pressed="false" onclick="setChannelMode('SFG')">Sum (SFG)</button>
+          </div>
+        </div>
+
+        <!-- Medium Dispersion Toggle (n=0 vs finite n) -->
+        <div class="control-field">
+          <span class="control-label">Medium Dispersion Regime</span>
+          <div class="segmented-two" role="group" aria-label="Toggle Non-Dispersive or Dispersive Medium">
+            <button type="button" class="seg-btn seg-btn-sky" id="btn-med-nondisp" aria-pressed="true" onclick="setDispersionMode(false)">Non-Dispersive (n = 0)</button>
+            <button type="button" class="seg-btn seg-btn-sky" id="btn-med-disp" aria-pressed="false" onclick="setDispersionMode(true)">Dispersive (Finite n)</button>
+          </div>
+        </div>
+
+        <!-- Refractive Index / Dispersion Slider -->
+        <div class="control-field">
+          <div class="control-label-row">
+            <label class="control-label" for="slider-n">Refractive Dispersion Index (n)</label>
+            <span class="coord-label" id="label-n-mode">n = 0.00</span>
+          </div>
+          <div class="slider-number-row">
+            <input type="range" id="slider-n" min="0" max="2.5" step="0.05" value="0" oninput="syncNFromSlider(this.value)">
+            <input type="number" id="input-n" min="0" max="2.5" step="0.05" value="0" oninput="syncNFromNumber(this.value)">
+          </div>
+        </div>
+
+        <!-- Interaction Length L Slider -->
+        <div class="control-field">
+          <div class="control-label-row">
+            <label class="control-label" for="slider-length">Medium Interaction Length L (mm)</label>
+          </div>
+          <div class="slider-number-row">
+            <input type="range" id="slider-length" min="1" max="20" step="0.5" value="8" oninput="syncLengthFromSlider(this.value)">
+            <input type="number" id="input-length" min="1" max="20" step="0.5" value="8" oninput="syncLengthFromNumber(this.value)">
+          </div>
+        </div>
+
+        <!-- Display Options -->
+        <div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-show-carriers" checked onchange="toggleDisplayOption('showCarriers', this.checked)">
+            <span>Show individual input wave components</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-include-mixed" checked onchange="toggleDisplayOption('includeMixed', this.checked)">
+            <span>Include formed photon wave in envelope</span>
+          </label>
+        </div>
+
+        <!-- Dynamic Wave Component Controls -->
+        <div id="wave-controls-container" class="control-field" aria-label="Individual Wave Parameters"></div>
+      </aside>
+
+      <!-- Right Visualisation Column -->
+      <div class="viz-column card-wrapper">
+
+        <!-- Viz 1: Superposition & Envelope -->
+        <section class="panel" aria-label="Real-time Wave Superposition and Envelope Evolution">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Wave Superposition &amp; Envelope Evolution</h2>
+              <div class="coord-label" id="envelope-subtitle">2-WAVE INTERFERENCE · ANALYTIC BEAT ENVELOPE &amp; MIXED PHOTON GROWTH</div>
+            </div>
+            <span class="badge badge-brass" id="badge-wave-count">2 Input Waves + Photon</span>
+          </div>
+          <div class="observation-well">
+            <div class="canvas-wrap-main">
+              <canvas id="canvas-superposition"></canvas>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-line line-total"></span>Superposed Field E_total(z,t)</span>
+            <span class="legend-item"><span class="legend-line line-env"></span>Wave Envelope ±|E_env(z)|</span>
+            <span class="legend-item"><span class="legend-line line-photon"></span>Formed Photon E_out(z)</span>
+            <span class="legend-item"><span class="legend-line line-context"></span>Input Waves E₁…E_N</span>
+          </div>
+        </section>
+
+        <!-- Viz 2: Nonlinear Chamber & Photon Formation Schematic -->
+        <section class="panel panel-compact" aria-label="Nonlinear Medium Photon Formation Chamber">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Photon Formation Chamber (0 ≤ z ≤ L)</h2>
+              <div class="coord-label" id="chamber-subtitle">PHASE COHERENCE ALONG NONLINEAR MEDIUM</div>
+            </div>
+            <span class="badge" id="badge-photon-yield">Coherent Photon Stream</span>
+          </div>
+          <div class="observation-well">
+            <div class="canvas-wrap-chamber">
+              <canvas id="canvas-chamber"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Viz 3: Analytical Pair (Sinc^2 & Frequency Spectrum) -->
+        <div class="analytical-pair">
+          <section class="panel" aria-label="Sinc Squared Phase Matching Curve">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Efficiency Curve: sinc²(Δk·L / 2)</h2>
+                <div class="coord-label">PHOTON CONVERSION VS PHASE MISMATCH</div>
+              </div>
+            </div>
+            <div class="observation-well">
+              <div class="canvas-wrap-sub">
+                <canvas id="canvas-sinc"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Frequency Mixing Spectrum">
+            <div class="panel-header">
+              <div>
+                <h2 class="section-title">Spectral Mixing &amp; Sidebands</h2>
+                <div class="coord-label">INPUT CHANNELS &amp; GENERATED PHOTON</div>
+              </div>
+            </div>
+            <div class="observation-well">
+              <div class="canvas-wrap-sub">
+                <canvas id="canvas-spectrum"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Game-Like Physics Challenge Console -->
+        <section class="panel missions-panel" aria-label="Photon Lock Physics Missions">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Photon Lock Challenges</h2>
+              <div class="coord-label">INTERACTIVE PHYSICS GAME · TUNE PARAMETERS TO SATISFY EACH CONDITION</div>
+            </div>
+            <button type="button" class="btn" onclick="loadCurrentMissionHint()">Align Starting Setup</button>
+          </div>
+
+          <div class="mission-tabs" role="tablist" aria-label="Physics Missions">
+            <button type="button" class="mission-btn" role="tab" id="mission-tab-0" aria-selected="true" onclick="selectMission(0)">M1 · Beat Sculptor</button>
+            <button type="button" class="mission-btn" role="tab" id="mission-tab-1" aria-selected="false" onclick="selectMission(1)">M2 · Ideal n=0 Forge</button>
+            <button type="button" class="mission-btn" role="tab" id="mission-tab-2" aria-selected="false" onclick="selectMission(2)">M3 · Phase-Match FWM</button>
+            <button type="button" class="mission-btn" role="tab" id="mission-tab-3" aria-selected="false" onclick="selectMission(3)">M4 · WDM Anti-Crosstalk</button>
+            <button type="button" class="mission-btn" role="tab" id="mission-tab-4" aria-selected="false" onclick="selectMission(4)">M5 · 5-Wave Compression</button>
+          </div>
+
+          <div class="mission-detail">
+            <div style="flex: 1 1 320px;">
+              <div class="coord-label" id="mission-title">MISSION 1 · BEAT PACKET SCULPTOR</div>
+              <p style="margin: var(--space-xs) 0;" id="mission-desc">
+                Select 2-Wave mixing and tune the two frequencies so their separation |f₂ − f₁| sits between 0.35 and 0.65 with equal amplitudes (≥ 0.7 each) to form a crisp multi-cycle beat envelope.
+              </p>
+              <div class="mission-progress-bar">
+                <div class="mission-progress-fill" id="mission-progress-fill"></div>
+              </div>
+            </div>
+            <div style="display: grid; gap: var(--space-xs); justify-items: end;">
+              <span class="badge" id="mission-status-badge">In Progress</span>
+              <span class="coord-label" id="mission-metric-check">Target: 0%</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Sources & Grounding Footer -->
+    <footer class="sources-footer">
+      <span>Sources: Wikipedia (Four-wave mixing), RP Photonics Encyclopedia (Four-wave Mixing, Dr. Rüdiger Paschotta), and Lecture 12: Nonlinear Optics II (Petr Kužel).</span>
+      <span>Dispersion model: k(f) = κ·f·[1 + α·n·(f / f_ref)²] · Efficiency: η = sinc²(Δk·L / 2)</span>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. State & Data Definitions (Backtick template literals for all strings)
+    // =========================================================================
+    const SLIDES = [
+      {
+        title: `Slide 1: Wave Superposition & Beat Envelope Generation`,
+        desc: `When two optical frequencies f₁ and f₂ co-propagate, their amplitudes add linearly to form a rapid carrier oscillation bounded by a slowly varying beat envelope at Δf = |f₂ − f₁|. In a Kerr medium, refractive-index modulation at Δf also seeds degenerate sidebands at 2f₁ − f₂ and 2f₂ − f₁.`,
+        eqLabel: `2-WAVE BEATING & ENVELOPE`,
+        eq1: `E_total(z,t) = A₁ cos(k₁z − ω₁t + φ₁) + A₂ cos(k₂z − ω₂t + φ₂)`,
+        eq2: `|E_env(z)| = √[A₁² + A₂² + 2A₁A₂ cos((k₂ − k₁)z + Δφ)]`,
+        preset: {
+          order: 2, channel: `DFG`, dispersive: false, n: 0, length: 8,
+          waves: [
+            { f: 3.00, a: 0.90, p: 0 },
+            { f: 3.45, a: 0.90, p: 0 },
+            { f: 3.20, a: 0.70, p: 0 },
+            { f: 2.60, a: 0.70, p: 0 }
+          ]
+        }
+      },
+      {
+        title: `Slide 2: 3-Wave Mixing & Second-Order χ⁽²⁾ Processes`,
+        desc: `In non-centrosymmetric crystals with χ⁽²⁾ nonlinearity, two pump/signal waves (f₁, f₂) exchange energy to generate a third wave via Sum-Frequency Generation (f₃ = f₁ + f₂) or Difference-Frequency Generation (f₃ = |f₁ − f₂|). Finite dispersion causes periodic back-conversion every coherence length L_c = π / |Δk|.`,
+        eqLabel: `3-WAVE χ⁽²⁾ PHASE MATCHING`,
+        eq1: `Energy: f₃ = f₁ ± f₂   |   Momentum: Δk = k₃ − (k₁ ± k₂)`,
+        eq2: `Intensity: I₃(L) ∝ I₁ I₂ L² sinc²(Δk·L / 2)`,
+        preset: {
+          order: 3, channel: `SFG`, dispersive: true, n: 1.20, length: 6,
+          waves: [
+            { f: 2.20, a: 0.90, p: 0 },
+            { f: 3.10, a: 0.85, p: 0 },
+            { f: 3.20, a: 0.70, p: 0 },
+            { f: 2.60, a: 0.70, p: 0 }
+          ]
+        }
+      },
+      {
+        title: `Slide 3: 4-Wave Mixing (χ⁽³⁾) & WDM Interchannel Crosstalk`,
+        desc: `Four-wave mixing is a third-order parametric process where three waves (f₁, f₂, f₃) generate a fourth photon at f₄ = f₁ + f₂ − f₃. In dense wavelength-division multiplexing (WDM) fibres with equal channel spacing, Δk is tiny and FWM produces parasitic crosstalk unless high dispersion or uneven spacing breaks phase matching.`,
+        eqLabel: `4-WAVE χ⁽³⁾ & WDM CROSSTALK`,
+        eq1: `f_ijk = f_i + f_j − f_k  (i, j ≠ k)   |   Degenerate: f₀ = 2f₁ − f₂`,
+        eq2: `Δk = k(f₄) + k(f₃) − k(f₁) − k(f₂)   |   η = sinc²(Δk·L / 2)`,
+        preset: {
+          order: 4, channel: `DFG`, dispersive: true, n: 1.45, length: 10,
+          waves: [
+            { f: 3.00, a: 0.85, p: 0 },
+            { f: 3.20, a: 0.85, p: 30 },
+            { f: 3.40, a: 0.85, p: 0 },
+            { f: 2.60, a: 0.70, p: 0 }
+          ]
+        }
+      },
+      {
+        title: `Slide 4: 5-Wave Mixing & Multi-Tone Envelope Compression`,
+        desc: `Mixing four input waves (f₁, f₂, f₃, f₄) via fourth-order χ⁽⁴⁾ or cascaded χ⁽³⁾ interactions synthesises a fifth photon (f₅ = f₁ + f₂ + f₃ − f₄) and sharpens the superposed wave envelope into narrow, high-peak-intensity pulses when phases are aligned.`,
+        eqLabel: `5-WAVE MULTI-TONE MIXING`,
+        eq1: `f₅ = f₁ + f₂ + f₃ ± f₄   |   E_total = Σ A_m cos(k_m z − ω_m t + φ_m)`,
+        eq2: `Aligned φ_m ⇒ Constructive Envelope Peak = Σ A_m`,
+        preset: {
+          order: 5, channel: `DFG`, dispersive: false, n: 0, length: 9,
+          waves: [
+            { f: 2.40, a: 0.80, p: 0 },
+            { f: 2.90, a: 0.80, p: 0 },
+            { f: 3.40, a: 0.80, p: 0 },
+            { f: 3.90, a: 0.80, p: 0 }
+          ]
+        }
+      },
+      {
+        title: `Slide 5: Dispersive (Finite n) vs Non-Dispersive (n = 0) Photon Formation`,
+        desc: `In a non-dispersive medium (n = 0 dispersion), every frequency travels at the same phase velocity, locking Δk = 0 so photon formation grows monotonically across the entire medium (η = 100%). In a dispersive medium (finite n), rapid index variation creates Δk ≠ 0, confining efficient generation to L ≲ L_c.`,
+        eqLabel: `DISPERSION & PHOTON FORMATION CONDITION`,
+        eq1: `n_disp = 0 ⇒ v_p constant ⇒ Δk = 0 ⇒ η = 1.00 (L_c → ∞)`,
+        eq2: `Finite n > 0 ⇒ Δk ≠ 0 ⇒ η = sinc²(Δk·L / 2), L_c = π / |Δk|`,
+        preset: {
+          order: 3, channel: `SFG`, dispersive: false, n: 0, length: 12,
+          waves: [
+            { f: 2.40, a: 0.90, p: 0 },
+            { f: 3.20, a: 0.90, p: 0 },
+            { f: 3.40, a: 0.70, p: 0 },
+            { f: 2.60, a: 0.70, p: 0 }
+          ]
+        }
+      }
+    ];
+
+    const MISSIONS = [
+      {
+        id: 0,
+        title: `MISSION 1 · BEAT PACKET SCULPTOR`,
+        desc: `Select 2-Wave mixing and tune f₁, f₂ so |f₂ − f₁| is between 0.35 and 0.65 with both amplitudes ≥ 0.70 to sculpt a clear multi-cycle beat envelope.`,
+        hint: { order: 2, channel: `DFG`, dispersive: false, n: 0, length: 8, f1: 3.0, f2: 3.15, a1: 0.85, a2: 0.85 },
+        evaluate: function(st, res) {
+          const df = Math.abs(st.waves[1].f - st.waves[0].f);
+          const okOrder = st.order === 2;
+          const okDf = df >= 0.35 && df <= 0.65;
+          const okAmp = st.waves[0].a >= 0.7 && st.waves[1].a >= 0.7;
+          let prog = 0;
+          if (okOrder) prog += 30;
+          if (okAmp) prog += 30;
+          if (okDf) prog += 40;
+          else prog += Math.max(0, 35 - Math.abs(df - 0.5) * 40);
+          const solved = okOrder && okDf && okAmp;
+          return {
+            solved: solved,
+            progress: Math.min(100, Math.round(prog)),
+            metricText: `Order: ${st.order}-Wave · |f₂−f₁| = ${df.toFixed(2)}`
+          };
+        }
+      },
+      {
+        id: 1,
+        title: `MISSION 2 · ZERO-DISPERSION PHOTON FORGE`,
+        desc: `Switch to 3-Wave SFG mixing in a Non-Dispersive (n = 0) medium with length L ≥ 10 mm to achieve ≥ 98% coherent photon formation.`,
+        hint: { order: 3, channel: `SFG`, dispersive: true, n: 1.40, length: 12 },
+        evaluate: function(st, res) {
+          const okOrder = st.order === 3 && st.channel === `SFG`;
+          const okMed = !st.dispersive && st.n <= 0.01;
+          const okLen = st.length >= 10;
+          const okEff = res.efficiency >= 0.98;
+          let prog = (okOrder ? 30 : 0) + (okMed ? 30 : 0) + (okLen ? 20 : 0) + (okEff ? 20 : Math.round(res.efficiency * 20));
+          return {
+            solved: okOrder && okMed && okLen && okEff,
+            progress: Math.min(100, prog),
+            metricText: `η = ${(res.efficiency * 100).toFixed(1)}% · n = ${st.n.toFixed(2)} · L = ${st.length.toFixed(1)} mm`
+          };
+        }
+      },
+      {
+        id: 2,
+        title: `MISSION 3 · PHASE-MATCH 4-WAVE MIXING IN DISPERSIVE MEDIA`,
+        desc: `In 4-Wave DFG mode with Finite Dispersion (n ≥ 1.00) and L ≥ 8 mm, tune frequencies f₁, f₂, f₃ to reduce |Δk| below 0.08 rad/mm and achieve η ≥ 90%.`,
+        hint: { order: 4, channel: `DFG`, dispersive: true, n: 1.45, length: 10, f1: 2.0, f2: 4.5, f3: 2.8 },
+        evaluate: function(st, res) {
+          const okOrder = st.order === 4 && st.channel === `DFG`;
+          const okMed = st.dispersive && st.n >= 1.0;
+          const okLen = st.length >= 8;
+          const okDk = Math.abs(res.deltaK) < 0.08;
+          const okEff = res.efficiency >= 0.90;
+          let prog = (okOrder ? 25 : 0) + (okMed ? 20 : 0) + (okLen ? 15 : 0) + Math.round(res.efficiency * 40);
+          return {
+            solved: okOrder && okMed && okLen && okDk && okEff,
+            progress: Math.min(100, prog),
+            metricText: `|Δk| = ${Math.abs(res.deltaK).toFixed(3)} rad/mm · η = ${(res.efficiency * 100).toFixed(1)}%`
+          };
+        }
+      },
+      {
+        id: 3,
+        title: `MISSION 4 · WDM CROSSTALK SUPPRESSOR`,
+        desc: `In 4-Wave DFG mode with L ≥ 10 mm, combat parasitic FWM crosstalk by raising dispersion (n ≥ 1.50) and spacing f₁, f₂, f₃ unevenly until photon efficiency drops below 10%.`,
+        hint: { order: 4, channel: `DFG`, dispersive: true, n: 0.60, length: 12, f1: 3.0, f2: 3.2, f3: 3.4 },
+        evaluate: function(st, res) {
+          const okOrder = st.order === 4 && st.channel === `DFG`;
+          const okMed = st.dispersive && st.n >= 1.50;
+          const okLen = st.length >= 10;
+          const okSupp = res.efficiency < 0.10;
+          let prog = (okOrder ? 25 : 0) + (okMed ? 25 : 0) + (okLen ? 15 : 0) + (okSupp ? 35 : Math.max(0, Math.round((1 - res.efficiency) * 30)));
+          return {
+            solved: okOrder && okMed && okLen && okSupp,
+            progress: Math.min(100, prog),
+            metricText: `Crosstalk η = ${(res.efficiency * 100).toFixed(1)}% (Target < 10%)`
+          };
+        }
+      },
+      {
+        id: 4,
+        title: `MISSION 5 · 5-WAVE ENVELOPE COMPRESSION`,
+        desc: `Activate 5-Wave mixing, set at least 4 distinct input frequencies (span ≥ 1.2 units), align phases within 20° of 0°, and achieve η ≥ 95% and Peak Envelope ≥ 3.0.`,
+        hint: { order: 5, channel: `DFG`, dispersive: true, n: 1.20, length: 10, f1: 2.5, f2: 2.7, f3: 2.9, f4: 3.1, p1: 90, p2: 180 },
+        evaluate: function(st, res) {
+          const okOrder = st.order === 5;
+          const freqs = st.waves.slice(0, 4).map(function(w) { return w.f; });
+          const span = Math.max.apply(null, freqs) - Math.min.apply(null, freqs);
+          const phasesAligned = st.waves.slice(0, 4).every(function(w) {
+            return w.p <= 20 || w.p >= 340;
+          });
+          const okPeak = res.peakEnvelope >= 3.0;
+          const okEff = res.efficiency >= 0.95;
+          let prog = (okOrder ? 20 : 0) + (span >= 1.2 ? 20 : 0) + (phasesAligned ? 20 : 0) + (okPeak ? 20 : 0) + (okEff ? 20 : 0);
+          return {
+            solved: okOrder && span >= 1.2 && phasesAligned && okPeak && okEff,
+            progress: Math.min(100, prog),
+            metricText: `Peak Env: ${res.peakEnvelope.toFixed(2)} · η = ${(res.efficiency * 100).toFixed(1)}%`
+          };
+        }
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      slideIndex: 0,
+      missionIndex: 0,
+      solvedMissions: [],
+      order: 2,
+      channel: `DFG`,
+      dispersive: false,
+      n: 0.0,
+      lastFiniteN: 1.45,
+      length: 8.0,
+      playing: true,
+      showCarriers: true,
+      includeMixed: true,
+      waves: [
+        { f: 3.00, a: 0.90, p: 0 },
+        { f: 3.45, a: 0.90, p: 0 },
+        { f: 3.20, a: 0.75, p: 0 },
+        { f: 2.60, a: 0.75, p: 0 }
+      ]
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let simTime = 0;
+    let lastTimestamp = 0;
+    let animFrameId = null;
+    let saveTimer = null;
+
+    // CSS Theme Tokens resolved once for Canvas 2D drawing
+    const themeColors = {
+      bg: `#0a101d`,
+      surface: `#111b2e`,
+      surfaceHigh: `#17243c`,
+      onSurface: `#f2ece1`,
+      onSurfaceVariant: `#9ba8bf`,
+      outlineVariant: `#21304d`,
+      primary: `#dfaa5b`,
+      tertiary: `#7cc4e8`,
+      error: `#f27474`,
+      d1: `#dfaa5b`,
+      d2: `#7cc4e8`,
+      d3: `#52d19c`,
+      d4: `#e07a5f`,
+      d5: `#b4c6e7`,
+      context: `#4a5d80`,
+      envFill: `rgba(223, 170, 91, 0.12)`
+    };
+
+    function resolveThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      function readTok(name, fallback) {
+        const val = cs.getPropertyValue(name).trim();
+        return val || fallback;
+      }
+      themeColors.bg = readTok(`--background`, themeColors.bg);
+      themeColors.surface = readTok(`--surface-container`, themeColors.surface);
+      themeColors.surfaceHigh = readTok(`--surface-container-high`, themeColors.surfaceHigh);
+      themeColors.onSurface = readTok(`--on-surface`, themeColors.onSurface);
+      themeColors.onSurfaceVariant = readTok(`--on-surface-variant`, themeColors.onSurfaceVariant);
+      themeColors.outlineVariant = readTok(`--outline-variant`, themeColors.outlineVariant);
+      themeColors.primary = readTok(`--primary`, themeColors.primary);
+      themeColors.tertiary = readTok(`--tertiary`, themeColors.tertiary);
+      themeColors.error = readTok(`--error`, themeColors.error);
+      themeColors.d1 = readTok(`--data-1`, themeColors.d1);
+      themeColors.d2 = readTok(`--data-2`, themeColors.d2);
+      themeColors.d3 = readTok(`--data-3`, themeColors.d3);
+      themeColors.d4 = readTok(`--data-4`, themeColors.d4);
+      themeColors.d5 = readTok(`--data-5`, themeColors.d5);
+      themeColors.context = readTok(`--data-context`, themeColors.context);
+      themeColors.envFill = readTok(`--envelope-fill`, themeColors.envFill);
+    }
+
+    // =========================================================================
+    // 2. Optical Physics Engine
+    // =========================================================================
+    const KAPPA = 2.0;
+    const ALPHA_DISP = 0.08;
+    const F_REF = 4.0;
+
+    function computeWavevector(f, effN) {
+      const norm = f / F_REF;
+      return KAPPA * f * (1 + ALPHA_DISP * effN * norm * norm);
+    }
+
+    function sincSquared(x) {
+      if (Math.abs(x) < 1e-6) return 1.0;
+      const s = Math.sin(x) / x;
+      return s * s;
+    }
+
+    function getActiveInputCount(order) {
+      if (order === 2) return 2;
+      if (order === 3) return 2;
+      if (order === 4) return 3;
+      return 4; // order === 5
+    }
+
+    function computePhysics() {
+      const effN = appState.dispersive ? appState.n : 0.0;
+      const inputCount = getActiveInputCount(appState.order);
+      const activeWaves = appState.waves.slice(0, inputCount);
+      const f = activeWaves.map(function(w) { return w.f; });
+      const k = f.map(function(freq) { return computeWavevector(freq, effN); });
+
+      let fOut = 0;
+      let kIdealSum = 0;
+      let formulaLabel = ``;
+
+      if (appState.order === 2) {
+        if (appState.channel === `DFG`) {
+          const raw = 2 * f[0] - f[1];
+          if (raw >= 0) {
+            fOut = raw;
+            kIdealSum = 2 * k[0] - k[1];
+            formulaLabel = `DFG Sideband: 2f₁ − f₂`;
+          } else {
+            fOut = Math.abs(raw);
+            kIdealSum = k[1] - 2 * k[0];
+            formulaLabel = `DFG Sideband: f₂ − 2f₁`;
+          }
+        } else {
+          fOut = f[0] + f[1];
+          kIdealSum = k[0] + k[1];
+          formulaLabel = `SFG Limit: f₁ + f₂`;
+        }
+      } else if (appState.order === 3) {
+        if (appState.channel === `DFG`) {
+          const raw = f[0] - f[1];
+          if (raw >= 0) {
+            fOut = raw;
+            kIdealSum = k[0] - k[1];
+            formulaLabel = `DFG: f₁ − f₂`;
+          } else {
+            fOut = Math.abs(raw);
+            kIdealSum = k[1] - k[0];
+            formulaLabel = `DFG: f₂ − f₁`;
+          }
+        } else {
+          fOut = f[0] + f[1];
+          kIdealSum = k[0] + k[1];
+          formulaLabel = `SFG: f₁ + f₂`;
+        }
+      } else if (appState.order === 4) {
+        if (appState.channel === `DFG`) {
+          const raw = f[0] + f[1] - f[2];
+          if (raw >= 0) {
+            fOut = raw;
+            kIdealSum = k[0] + k[1] - k[2];
+            formulaLabel = `DFG FWM: f₁ + f₂ − f₃`;
+          } else {
+            fOut = Math.abs(raw);
+            kIdealSum = k[2] - k[0] - k[1];
+            formulaLabel = `DFG FWM: f₃ − f₁ − f₂`;
+          }
+        } else {
+          fOut = f[0] + f[1] + f[2];
+          kIdealSum = k[0] + k[1] + k[2];
+          formulaLabel = `SFG FWM: f₁ + f₂ + f₃`;
+        }
+      } else {
+        // 5-wave mixing
+        if (appState.channel === `DFG`) {
+          const raw = f[0] + f[1] + f[2] - f[3];
+          if (raw >= 0) {
+            fOut = raw;
+            kIdealSum = k[0] + k[1] + k[2] - k[3];
+            formulaLabel = `5-Wave DFG: f₁+f₂+f₃−f₄`;
+          } else {
+            fOut = Math.abs(raw);
+            kIdealSum = k[3] - k[0] - k[1] - k[2];
+            formulaLabel = `5-Wave DFG: f₄−(f₁+f₂+f₃)`;
+          }
+        } else {
+          fOut = f[0] + f[1] + f[2] + f[3];
+          kIdealSum = k[0] + k[1] + k[2] + k[3];
+          formulaLabel = `5-Wave SFG: f₁+f₂+f₃+f₄`;
+        }
+      }
+
+      const kOut = computeWavevector(fOut, effN);
+      const deltaK = fOut < 0.01 ? 0 : (kOut - kIdealSum);
+      const dklHalf = 0.5 * deltaK * appState.length;
+      const efficiency = fOut < 0.01 ? 0 : sincSquared(dklHalf);
+      const coherenceLength = Math.abs(deltaK) < 1e-4 ? Infinity : Math.PI / Math.abs(deltaK);
+
+      // Compute peak analytic envelope amplitude across medium
+      let maxEnv = 0;
+      const avgAmp = activeWaves.reduce(function(acc, w) { return acc * w.a; }, 1);
+      const outAmp = Math.min(1.0, Math.pow(avgAmp, 1 / activeWaves.length) * Math.sqrt(efficiency));
+      const samples = 160;
+      for (let i = 0; i <= samples; i++) {
+        const z = (i / samples) * appState.length;
+        let re = 0;
+        let im = 0;
+        for (let m = 0; m < inputCount; m++) {
+          const ang = k[m] * z - 2 * Math.PI * f[m] * simTime + (activeWaves[m].p * Math.PI / 180);
+          re += activeWaves[m].a * Math.cos(ang);
+          im += activeWaves[m].a * Math.sin(ang);
+        }
+        if (appState.includeMixed && fOut >= 0.01) {
+          let localFactor = 0;
+          if (Math.abs(dklHalf) < 1e-4) {
+            localFactor = i / samples;
+          } else {
+            localFactor = Math.abs(Math.sin(0.5 * deltaK * z) / dklHalf);
+          }
+          const maxPotential = Math.min(1.0, Math.pow(avgAmp, 1 / activeWaves.length));
+          const growthAmp = maxPotential * localFactor;
+          const angOut = kOut * z - 2 * Math.PI * fOut * simTime;
+          re += growthAmp * Math.cos(angOut);
+          im += growthAmp * Math.sin(angOut);
+        }
+        const env = Math.hypot(re, im);
+        if (env > maxEnv) maxEnv = env;
+      }
+
+      return {
+        effN: effN,
+        inputCount: inputCount,
+        activeWaves: activeWaves,
+        f: f,
+        k: k,
+        fOut: fOut,
+        kOut: kOut,
+        outAmp: outAmp,
+        deltaK: deltaK,
+        dklHalf: dklHalf,
+        efficiency: efficiency,
+        coherenceLength: coherenceLength,
+        formulaLabel: formulaLabel,
+        peakEnvelope: maxEnv
+      };
+    }
+
+    // =========================================================================
+    // 3. State Persistence (notebookAppApi)
+    // =========================================================================
+    function scheduleSaveState() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async function() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          try {
+            await window.notebookAppApi.setAppState(appState);
+          } catch (e) {
+            // Silent ignore in standalone preview
+          }
+        }
+      }, 180);
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+            if (!Array.isArray(appState.waves) || appState.waves.length < 4) {
+              appState.waves = JSON.parse(JSON.stringify(DEFAULT_STATE.waves));
+            }
+            if (!Array.isArray(appState.solvedMissions)) {
+              appState.solvedMissions = [];
+            }
+          }
+        } catch (e) {
+          // Fallback to default state
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. UI Rendering & Synchronised Handlers (All hoisted functions)
+    // =========================================================================
+    function renderWaveControlCards() {
+      const container = document.getElementById(`wave-controls-container`);
+      if (!container) return;
+
+      const count = getActiveInputCount(appState.order);
+      const swatchClasses = [`swatch-w1`, `swatch-w2`, `swatch-w3`, `swatch-w4`];
+      let html = ``;
+
+      for (let i = 0; i < count; i++) {
+        const w = appState.waves[i];
+        const num = i + 1;
+        html += `
+          <div class="wave-card">
+            <div class="wave-card-header">
+              <span class="wave-swatch"><span class="swatch-dot ${swatchClasses[i]}"></span>Wave ${num} (f${subDigit(num)})</span>
+              <span class="coord-label" id="wave-readout-${i}">f=${w.f.toFixed(2)} · A=${w.a.toFixed(2)} · φ=${w.p}°</span>
+            </div>
+            <div class="wave-mini-sliders">
+              <div class="control-field">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-wf-${i}">Frequency f${subDigit(num)}</label>
+                </div>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-wf-${i}" min="0.5" max="6.0" step="0.05" value="${w.f}" oninput="syncWaveFreqSlider(${i}, this.value)">
+                  <input type="number" id="input-wf-${i}" min="0.5" max="6.0" step="0.05" value="${w.f}" oninput="syncWaveFreqNumber(${i}, this.value)">
+                </div>
+              </div>
+              <div class="control-field">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-wa-${i}">Amplitude A${subDigit(num)}</label>
+                </div>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-wa-${i}" min="0.1" max="1.0" step="0.05" value="${w.a}" oninput="syncWaveAmpSlider(${i}, this.value)">
+                  <input type="number" id="input-wa-${i}" min="0.1" max="1.0" step="0.05" value="${w.a}" oninput="syncWaveAmpNumber(${i}, this.value)">
+                </div>
+              </div>
+              <div class="control-field">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-wp-${i}">Phase φ${subDigit(num)} (deg)</label>
+                </div>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-wp-${i}" min="0" max="360" step="5" value="${w.p}" oninput="syncWavePhaseSlider(${i}, this.value)">
+                  <input type="number" id="input-wp-${i}" min="0" max="360" step="5" value="${w.p}" oninput="syncWavePhaseNumber(${i}, this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function subDigit(num) {
+      const subs = [`₀`, `₁`, `₂`, `₃`, `₄`, `₅`];
+      return subs[num] || String(num);
+    }
+
+    function updateControlsUI() {
+      // Mixing order buttons
+      [2, 3, 4, 5].forEach(function(ord) {
+        const btn = document.getElementById(`btn-mix-${ord}`);
+        if (btn) btn.setAttribute(`aria-pressed`, appState.order === ord ? `true` : `false`);
+      });
+
+      // Channel buttons
+      const dfgBtn = document.getElementById(`btn-chan-dfg`);
+      const sfgBtn = document.getElementById(`btn-chan-sfg`);
+      if (dfgBtn) dfgBtn.setAttribute(`aria-pressed`, appState.channel === `DFG` ? `true` : `false`);
+      if (sfgBtn) sfgBtn.setAttribute(`aria-pressed`, appState.channel === `SFG` ? `true` : `false`);
+
+      // Dispersion mode buttons
+      const nonDispBtn = document.getElementById(`btn-med-nondisp`);
+      const dispBtn = document.getElementById(`btn-med-disp`);
+      if (nonDispBtn) nonDispBtn.setAttribute(`aria-pressed`, !appState.dispersive ? `true` : `false`);
+      if (dispBtn) dispBtn.setAttribute(`aria-pressed`, appState.dispersive ? `true` : `false`);
+
+      // N slider and input
+      const sN = document.getElementById(`slider-n`);
+      const iN = document.getElementById(`input-n`);
+      const lN = document.getElementById(`label-n-mode`);
+      const displayN = appState.dispersive ? appState.n : 0;
+      if (sN) sN.value = displayN;
+      if (iN) iN.value = displayN;
+      if (lN) lN.textContent = appState.dispersive ? `n = ${appState.n.toFixed(2)} (Dispersive)` : `n = 0.00 (Non-Dispersive)`;
+
+      // Length slider and input
+      const sL = document.getElementById(`slider-length`);
+      const iL = document.getElementById(`input-length`);
+      if (sL) sL.value = appState.length;
+      if (iL) iL.value = appState.length;
+
+      // Checkboxes
+      const cCar = document.getElementById(`chk-show-carriers`);
+      const cMix = document.getElementById(`chk-include-mixed`);
+      if (cCar) cCar.checked = appState.showCarriers;
+      if (cMix) cMix.checked = appState.includeMixed;
+
+      // Play/Pause button
+      const playBtn = document.getElementById(`btn-play-pause`);
+      if (playBtn) playBtn.textContent = appState.playing ? `Pause Waves` : `Play Waves`;
+    }
+
+    function updateSlideUI() {
+      const slide = SLIDES[appState.slideIndex] || SLIDES[0];
+      for (let i = 0; i < SLIDES.length; i++) {
+        const tab = document.getElementById(`tab-slide-${i}`);
+        if (tab) tab.setAttribute(`aria-selected`, i === appState.slideIndex ? `true` : `false`);
+      }
+      const titleEl = document.getElementById(`slide-title`);
+      const descEl = document.getElementById(`slide-description`);
+      const eqLabelEl = document.getElementById(`slide-eq-label`);
+      const eq1El = document.getElementById(`slide-eq-1`);
+      const eq2El = document.getElementById(`slide-eq-2`);
+      const prevBtn = document.getElementById(`btn-prev-slide`);
+      const nextBtn = document.getElementById(`btn-next-slide`);
+
+      if (titleEl) titleEl.textContent = slide.title;
+      if (descEl) descEl.textContent = slide.desc;
+      if (eqLabelEl) eqLabelEl.textContent = slide.eqLabel;
+      if (eq1El) eq1El.textContent = slide.eq1;
+      if (eq2El) eq2El.textContent = slide.eq2;
+      if (prevBtn) prevBtn.disabled = appState.slideIndex === 0;
+      if (nextBtn) nextBtn.disabled = appState.slideIndex === SLIDES.length - 1;
+    }
+
+    function updateTelemetryAndMissions(phys) {
+      const effPct = (phys.efficiency * 100).toFixed(1) + `%`;
+      const effEl = document.getElementById(`readout-efficiency`);
+      const sincFormulaEl = document.getElementById(`readout-sinc-formula`);
+      const phaseBadge = document.getElementById(`badge-phase-status`);
+      const dkEl = document.getElementById(`readout-dk`);
+      const medRegimeEl = document.getElementById(`readout-medium-regime`);
+      const dklEl = document.getElementById(`readout-dkl`);
+      const lcEl = document.getElementById(`readout-lc`);
+      const lcNoteEl = document.getElementById(`readout-lc-note`);
+      const foutEl = document.getElementById(`readout-fout`);
+      const mixChanEl = document.getElementById(`readout-mix-channel`);
+      const peakEnvEl = document.getElementById(`readout-peak-env`);
+      const envSubEl = document.getElementById(`envelope-subtitle`);
+      const waveCountBadge = document.getElementById(`badge-wave-count`);
+      const yieldBadge = document.getElementById(`badge-photon-yield`);
+
+      if (effEl) effEl.textContent = effPct;
+      if (sincFormulaEl) sincFormulaEl.textContent = `sinc²(${phys.dklHalf.toFixed(2)} rad)`;
+      if (phaseBadge) {
+        if (phys.efficiency >= 0.85) {
+          phaseBadge.textContent = `Phase-Locked`;
+          phaseBadge.className = `badge badge-mint`;
+        } else if (phys.efficiency >= 0.35) {
+          phaseBadge.textContent = `Partial Coherence`;
+          phaseBadge.className = `badge badge-brass`;
+        } else {
+          phaseBadge.textContent = `Phase Mismatched`;
+          phaseBadge.className = `badge badge-error`;
+        }
+      }
+
+      if (dkEl) dkEl.textContent = `${phys.deltaK.toFixed(3)} rad/mm`;
+      if (medRegimeEl) {
+        medRegimeEl.textContent = appState.dispersive
+          ? `Dispersive (n = ${appState.n.toFixed(2)})`
+          : `Non-Dispersive (n = 0)`;
+      }
+      if (dklEl) dklEl.textContent = `Δk·L/2 = ${phys.dklHalf.toFixed(2)}`;
+
+      if (lcEl) {
+        lcEl.textContent = isFinite(phys.coherenceLength)
+          ? `${phys.coherenceLength.toFixed(2)} mm`
+          : `∞ (Ideal)`;
+      }
+      if (lcNoteEl) {
+        if (!isFinite(phys.coherenceLength)) {
+          lcNoteEl.textContent = `Full ${appState.length.toFixed(1)} mm length contributes`;
+        } else if (appState.length <= phys.coherenceLength) {
+          lcNoteEl.textContent = `Within coherence zone (L ≤ L_c)`;
+        } else {
+          lcNoteEl.textContent = `Exceeds L_c — oscillatory back-conversion`;
+        }
+      }
+
+      if (foutEl) foutEl.textContent = `${phys.fOut.toFixed(2)} units`;
+      if (mixChanEl) mixChanEl.textContent = phys.formulaLabel;
+      if (peakEnvEl) peakEnvEl.textContent = `Peak Env: ${phys.peakEnvelope.toFixed(2)}`;
+
+      if (envSubEl) {
+        envSubEl.textContent = `${appState.order}-WAVE MIXING · ${phys.formulaLabel.toUpperCase()} · ${appState.dispersive ? `FINITE n=${appState.n.toFixed(2)}` : `NON-DISPERSIVE n=0`}`;
+      }
+      if (waveCountBadge) {
+        waveCountBadge.textContent = `${phys.inputCount} Input Waves + Photon`;
+      }
+      if (yieldBadge) {
+        if (phys.efficiency >= 0.85) {
+          yieldBadge.textContent = `Strong Photon Formation (${effPct})`;
+          yieldBadge.className = `badge badge-mint`;
+        } else if (phys.efficiency >= 0.35) {
+          yieldBadge.textContent = `Moderate Formation (${effPct})`;
+          yieldBadge.className = `badge badge-brass`;
+        } else {
+          yieldBadge.textContent = `Suppressed Conversion (${effPct})`;
+          yieldBadge.className = `badge badge-error`;
+        }
+      }
+
+      // Evaluate all missions to keep solved state & active mission progress live
+      let changedSolved = false;
+      for (let m = 0; m < MISSIONS.length; m++) {
+        const evalRes = MISSIONS[m].evaluate(appState, phys);
+        if (evalRes.solved && appState.solvedMissions.indexOf(m) === -1) {
+          appState.solvedMissions.push(m);
+          changedSolved = true;
+        }
+        const mTab = document.getElementById(`mission-tab-${m}`);
+        if (mTab) {
+          mTab.setAttribute(`aria-selected`, m === appState.missionIndex ? `true` : `false`);
+          if (appState.solvedMissions.indexOf(m) !== -1) {
+            mTab.classList.add(`is-solved`);
+          } else {
+            mTab.classList.remove(`is-solved`);
+          }
+        }
+      }
+      if (changedSolved) scheduleSaveState();
+
+      const activeMission = MISSIONS[appState.missionIndex] || MISSIONS[0];
+      const activeEval = activeMission.evaluate(appState, phys);
+      const isSolved = appState.solvedMissions.indexOf(appState.missionIndex) !== -1;
+
+      const mTitle = document.getElementById(`mission-title`);
+      const mDesc = document.getElementById(`mission-desc`);
+      const mFill = document.getElementById(`mission-progress-fill`);
+      const mBadge = document.getElementById(`mission-status-badge`);
+      const mCheck = document.getElementById(`mission-metric-check`);
+      const scoreBadge = document.getElementById(`mission-score-badge`);
+
+      if (mTitle) mTitle.textContent = activeMission.title;
+      if (mDesc) mDesc.textContent = activeMission.desc;
+      if (mFill) {
+        mFill.style.width = `${activeEval.progress}%`;
+        if (activeEval.solved || isSolved) {
+          mFill.classList.add(`complete`);
+        } else {
+          mFill.classList.remove(`complete`);
+        }
+      }
+      if (mBadge) {
+        if (activeEval.solved) {
+          mBadge.textContent = `Photon Lock Achieved`;
+          mBadge.className = `badge badge-mint`;
+        } else if (isSolved) {
+          mBadge.textContent = `Previously Solved`;
+          mBadge.className = `badge badge-brass`;
+        } else {
+          mBadge.textContent = `In Progress (${activeEval.progress}%)`;
+          mBadge.className = `badge`;
+        }
+      }
+      if (mCheck) mCheck.textContent = activeEval.metricText;
+      if (scoreBadge) scoreBadge.textContent = `${appState.solvedMissions.length} / ${MISSIONS.length} Missions Solved`;
+    }
+
+    // =========================================================================
+    // 5. Control Event Handlers (All hoisted `function` declarations)
+    // =========================================================================
+    function setMixingOrder(order) {
+      appState.order = order;
+      renderWaveControlCards();
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function setChannelMode(mode) {
+      appState.channel = mode;
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function setDispersionMode(isDispersive) {
+      appState.dispersive = isDispersive;
+      if (isDispersive) {
+        if (appState.n <= 0.01) {
+          appState.n = appState.lastFiniteN || 1.45;
+        }
+      } else {
+        if (appState.n > 0.01) {
+          appState.lastFiniteN = appState.n;
+        }
+        appState.n = 0.0;
+      }
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncNFromSlider(val) {
+      const num = Math.max(0, Math.min(2.5, parseFloat(val) || 0));
+      appState.n = num;
+      appState.dispersive = num > 0.005;
+      if (appState.dispersive) appState.lastFiniteN = num;
+      const iN = document.getElementById(`input-n`);
+      if (iN) iN.value = num;
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncNFromNumber(val) {
+      const num = Math.max(0, Math.min(2.5, parseFloat(val) || 0));
+      appState.n = num;
+      appState.dispersive = num > 0.005;
+      if (appState.dispersive) appState.lastFiniteN = num;
+      const sN = document.getElementById(`slider-n`);
+      if (sN) sN.value = num;
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncLengthFromSlider(val) {
+      const num = Math.max(1, Math.min(20, parseFloat(val) || 1));
+      appState.length = num;
+      const iL = document.getElementById(`input-length`);
+      if (iL) iL.value = num;
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncLengthFromNumber(val) {
+      const num = Math.max(1, Math.min(20, parseFloat(val) || 1));
+      appState.length = num;
+      const sL = document.getElementById(`slider-length`);
+      if (sL) sL.value = num;
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncWaveFreqSlider(idx, val) {
+      const num = Math.max(0.5, Math.min(6.0, parseFloat(val) || 0.5));
+      appState.waves[idx].f = num;
+      const inp = document.getElementById(`input-wf-${idx}`);
+      if (inp) inp.value = num;
+      updateWaveSummaryReadout(idx);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncWaveFreqNumber(idx, val) {
+      const num = Math.max(0.5, Math.min(6.0, parseFloat(val) || 0.5));
+      appState.waves[idx].f = num;
+      const sld = document.getElementById(`slider-wf-${idx}`);
+      if (sld) sld.value = num;
+      updateWaveSummaryReadout(idx);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncWaveAmpSlider(idx, val) {
+      const num = Math.max(0.1, Math.min(1.0, parseFloat(val) || 0.1));
+      appState.waves[idx].a = num;
+      const inp = document.getElementById(`input-wa-${idx}`);
+      if (inp) inp.value = num;
+      updateWaveSummaryReadout(idx);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncWaveAmpNumber(idx, val) {
+      const num = Math.max(0.1, Math.min(1.0, parseFloat(val) || 0.1));
+      appState.waves[idx].a = num;
+      const sld = document.getElementById(`slider-wa-${idx}`);
+      if (sld) sld.value = num;
+      updateWaveSummaryReadout(idx);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncWavePhaseSlider(idx, val) {
+      const num = Math.max(0, Math.min(360, parseFloat(val) || 0));
+      appState.waves[idx].p = num;
+      const inp = document.getElementById(`input-wp-${idx}`);
+      if (inp) inp.value = num;
+      updateWaveSummaryReadout(idx);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function syncWavePhaseNumber(idx, val) {
+      const num = Math.max(0, Math.min(360, parseFloat(val) || 0));
+      appState.waves[idx].p = num;
+      const sld = document.getElementById(`slider-wp-${idx}`);
+      if (sld) sld.value = num;
+      updateWaveSummaryReadout(idx);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function updateWaveSummaryReadout(idx) {
+      const el = document.getElementById(`wave-readout-${idx}`);
+      const w = appState.waves[idx];
+      if (el && w) {
+        el.textContent = `f=${w.f.toFixed(2)} · A=${w.a.toFixed(2)} · φ=${w.p}°`;
+      }
+    }
+
+    function toggleDisplayOption(key, checked) {
+      appState[key] = Boolean(checked);
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function togglePlayback() {
+      appState.playing = !appState.playing;
+      updateControlsUI();
+      scheduleSaveState();
+    }
+
+    function selectSlide(idx) {
+      appState.slideIndex = Math.max(0, Math.min(SLIDES.length - 1, idx));
+      updateSlideUI();
+      applyCurrentSlidePreset();
+    }
+
+    function stepSlide(delta) {
+      selectSlide(appState.slideIndex + delta);
+    }
+
+    function applyCurrentSlidePreset() {
+      const slide = SLIDES[appState.slideIndex];
+      if (!slide || !slide.preset) return;
+      const p = slide.preset;
+      appState.order = p.order;
+      appState.channel = p.channel;
+      appState.dispersive = p.dispersive;
+      appState.n = p.n;
+      if (p.dispersive && p.n > 0) appState.lastFiniteN = p.n;
+      appState.length = p.length;
+      appState.waves = JSON.parse(JSON.stringify(p.waves));
+
+      renderWaveControlCards();
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function selectMission(idx) {
+      appState.missionIndex = Math.max(0, Math.min(MISSIONS.length - 1, idx));
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function loadCurrentMissionHint() {
+      const m = MISSIONS[appState.missionIndex];
+      if (!m || !m.hint) return;
+      const h = m.hint;
+      appState.order = h.order;
+      appState.channel = h.channel;
+      appState.dispersive = h.dispersive;
+      appState.n = h.dispersive ? h.n : 0;
+      if (h.dispersive && h.n > 0) appState.lastFiniteN = h.n;
+      appState.length = h.length;
+      if (typeof h.f1 === `number`) appState.waves[0].f = h.f1;
+      if (typeof h.f2 === `number`) appState.waves[1].f = h.f2;
+      if (typeof h.f3 === `number`) appState.waves[2].f = h.f3;
+      if (typeof h.f4 === `number`) appState.waves[3].f = h.f4;
+      if (typeof h.a1 === `number`) appState.waves[0].a = h.a1;
+      if (typeof h.a2 === `number`) appState.waves[1].a = h.a2;
+      if (typeof h.p1 === `number`) appState.waves[0].p = h.p1;
+      if (typeof h.p2 === `number`) appState.waves[1].p = h.p2;
+
+      renderWaveControlCards();
+      updateControlsUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    function handleReset(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset`;
+        btn.classList.add(`btn-armed`);
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Lab`;
+            btn.classList.remove(`btn-armed`);
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Lab`;
+      btn.classList.remove(`btn-armed`);
+
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      simTime = 0;
+      renderWaveControlCards();
+      updateControlsUI();
+      updateSlideUI();
+      refreshAll();
+      scheduleSaveState();
+    }
+
+    // =========================================================================
+    // 6. Canvas Renderers (High-DPI Responsive)
+    // =========================================================================
+    function prepareCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || canvas.offsetWidth;
+      const h = canvas.clientHeight || canvas.offsetHeight;
+      if (w <= 0 || h <= 0) return null;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext(`2d`);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    function drawSuperpositionCanvas(phys) {
+      const prep = prepareCanvas(`canvas-superposition`);
+      if (!prep) return;
+      const ctx = prep.ctx;
+      const w = prep.w;
+      const h = prep.h;
+
+      const padL = 44;
+      const padR = 16;
+      const padT = 18;
+      const padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const midY = padT + plotH * 0.5;
+
+      // Grid lines
+      ctx.strokeStyle = themeColors.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + plotW, gy);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Zero axis
+      ctx.strokeStyle = themeColors.context;
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(padL + plotW, midY);
+      ctx.stroke();
+
+      // Calculate scale from sum of active amplitudes
+      let ampSum = 0;
+      for (let m = 0; m < phys.inputCount; m++) ampSum += phys.activeWaves[m].a;
+      if (appState.includeMixed && phys.fOut >= 0.01) ampSum += phys.outAmp;
+      const yScale = (plotH * 0.44) / Math.max(1.2, ampSum);
+
+      const samples = Math.max(240, Math.round(plotW));
+      const waveColors = [themeColors.d1, themeColors.d2, themeColors.d3, themeColors.d4];
+
+      // Individual carrier waves (optional)
+      if (appState.showCarriers) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.1;
+        for (let m = 0; m < phys.inputCount; m++) {
+          ctx.strokeStyle = waveColors[m];
+          ctx.beginPath();
+          const wm = phys.activeWaves[m];
+          const km = phys.k[m];
+          const ph = wm.p * Math.PI / 180;
+          for (let i = 0; i <= samples; i++) {
+            const frac = i / samples;
+            const z = frac * appState.length;
+            const val = wm.a * Math.cos(km * z - 2 * Math.PI * wm.f * simTime + ph);
+            const px = padL + frac * plotW;
+            const py = midY - val * yScale;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Compute total field, analytic envelope, and formed photon wave
+      const envUpper = [];
+      const envLower = [];
+      const totalPts = [];
+      const photonPts = [];
+
+      for (let i = 0; i <= samples; i++) {
+        const frac = i / samples;
+        const z = frac * appState.length;
+        let re = 0;
+        let im = 0;
+        for (let m = 0; m < phys.inputCount; m++) {
+          const wm = phys.activeWaves[m];
+          const ang = phys.k[m] * z - 2 * Math.PI * wm.f * simTime + (wm.p * Math.PI / 180);
+          re += wm.a * Math.cos(ang);
+          im += wm.a * Math.sin(ang);
+        }
+
+        // Formed photon spatial amplitude growth along z: |sin(dk*z/2) / (dk*L/2)| * outAmp_max
+        let pVal = 0;
+        if (phys.fOut >= 0.01) {
+          let localFactor = 0;
+          if (Math.abs(phys.dklHalf) < 1e-4) {
+            localFactor = frac;
+          } else {
+            localFactor = Math.abs(Math.sin(0.5 * phys.deltaK * z) / phys.dklHalf);
+          }
+          const avgAmp = phys.activeWaves.reduce(function(acc, w) { return acc * w.a; }, 1);
+          const maxPotential = Math.min(1.0, Math.pow(avgAmp, 1 / phys.inputCount));
+          const pAmp = maxPotential * localFactor;
+          const angOut = phys.kOut * z - 2 * Math.PI * phys.fOut * simTime;
+          pVal = pAmp * Math.cos(angOut);
+          if (appState.includeMixed) {
+            re += pVal;
+            im += pAmp * Math.sin(angOut);
+          }
+        }
+
+        const env = Math.hypot(re, im);
+        const px = padL + frac * plotW;
+        totalPts.push([px, midY - re * yScale]);
+        envUpper.push([px, midY - env * yScale]);
+        envLower.push([px, midY + env * yScale]);
+        photonPts.push([px, midY - pVal * yScale]);
+      }
+
+      // Envelope translucent fill
+      ctx.fillStyle = themeColors.envFill;
+      ctx.beginPath();
+      for (let i = 0; i < envUpper.length; i++) {
+        if (i === 0) ctx.moveTo(envUpper[i][0], envUpper[i][1]);
+        else ctx.lineTo(envUpper[i][0], envUpper[i][1]);
+      }
+      for (let i = envLower.length - 1; i >= 0; i--) {
+        ctx.lineTo(envLower[i][0], envLower[i][1]);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Formed Photon wave
+      if (phys.fOut >= 0.01) {
+        ctx.strokeStyle = themeColors.d3;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < photonPts.length; i++) {
+          if (i === 0) ctx.moveTo(photonPts[i][0], photonPts[i][1]);
+          else ctx.lineTo(photonPts[i][0], photonPts[i][1]);
+        }
+        ctx.stroke();
+      }
+
+      // Superposed total field
+      ctx.strokeStyle = themeColors.d2;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i < totalPts.length; i++) {
+        if (i === 0) ctx.moveTo(totalPts[i][0], totalPts[i][1]);
+        else ctx.lineTo(totalPts[i][0], totalPts[i][1]);
+      }
+      ctx.stroke();
+
+      // Envelope curves (upper & lower)
+      ctx.strokeStyle = themeColors.d1;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i < envUpper.length; i++) {
+        if (i === 0) ctx.moveTo(envUpper[i][0], envUpper[i][1]);
+        else ctx.lineTo(envUpper[i][0], envUpper[i][1]);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < envLower.length; i++) {
+        if (i === 0) ctx.moveTo(envLower[i][0], envLower[i][1]);
+        else ctx.lineTo(envLower[i][0], envLower[i][1]);
+      }
+      ctx.stroke();
+
+      // Axes & labels
+      ctx.fillStyle = themeColors.onSurfaceVariant;
+      ctx.font = `11px "JetBrains Mono", monospace`;
+      ctx.textAlign = `right`;
+      ctx.fillText(`+E`, padL - 8, padT + 10);
+      ctx.fillText(`0`, padL - 8, midY + 4);
+      ctx.fillText(`−E`, padL - 8, padT + plotH);
+
+      ctx.textAlign = `left`;
+      ctx.fillText(`z = 0 mm`, padL, h - 7);
+      ctx.textAlign = `center`;
+      ctx.fillText(`Propagation Distance z (mm)`, padL + plotW * 0.5, h - 7);
+      ctx.textAlign = `right`;
+      ctx.fillText(`z = ${appState.length.toFixed(1)} mm`, padL + plotW, h - 7);
+    }
+
+    function drawChamberCanvas(phys) {
+      const prep = prepareCanvas(`canvas-chamber`);
+      if (!prep) return;
+      const ctx = prep.ctx;
+      const w = prep.w;
+      const h = prep.h;
+
+      const entryX = 86;
+      const exitX = w - 128;
+      const medW = Math.max(120, exitX - entryX);
+      const medY = 18;
+      const medH = h - 42;
+      const midY = medY + medH * 0.5;
+
+      // Incoming input beam lines
+      const waveColors = [themeColors.d1, themeColors.d2, themeColors.d3, themeColors.d4];
+      for (let m = 0; m < phys.inputCount; m++) {
+        const yOff = (m - (phys.inputCount - 1) * 0.5) * 14;
+        ctx.strokeStyle = waveColors[m];
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(12, midY + yOff);
+        ctx.lineTo(entryX, midY + yOff * 0.25);
+        ctx.stroke();
+      }
+      ctx.fillStyle = themeColors.onSurfaceVariant;
+      ctx.font = `10px "JetBrains Mono", monospace`;
+      ctx.textAlign = `left`;
+      ctx.fillText(`INPUTS`, 12, 14);
+
+      // Nonlinear medium crystal box
+      ctx.fillStyle = themeColors.surfaceHigh;
+      ctx.strokeStyle = themeColors.outlineVariant;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(entryX, medY, medW, medH);
+      ctx.strokeRect(entryX, medY, medW, medH);
+
+      // Phase-walkoff interference bars inside medium
+      const slices = 48;
+      for (let s = 0; s < slices; s++) {
+        const frac = (s + 0.5) / slices;
+        const z = frac * appState.length;
+        const phaseMis = phys.deltaK * z;
+        const localCoh = 0.5 + 0.5 * Math.cos(phaseMis);
+        ctx.save();
+        ctx.globalAlpha = 0.10 + 0.32 * localCoh;
+        ctx.fillStyle = localCoh > 0.5 ? themeColors.d3 : themeColors.error;
+        const sx = entryX + (s / slices) * medW;
+        const sw = medW / slices + 0.5;
+        ctx.fillRect(sx, medY + 4, sw, medH - 8);
+        ctx.restore();
+      }
+
+      // Coherence length marker if L_c < L
+      if (isFinite(phys.coherenceLength) && phys.coherenceLength < appState.length) {
+        const lcX = entryX + (phys.coherenceLength / appState.length) * medW;
+        ctx.strokeStyle = themeColors.primary;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(lcX, medY);
+        ctx.lineTo(lcX, medY + medH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = themeColors.primary;
+        ctx.textAlign = `center`;
+        ctx.fillText(`L_c`, lcX, medY + medH + 14);
+      }
+
+      // Medium label
+      ctx.fillStyle = themeColors.onSurface;
+      ctx.textAlign = `center`;
+      ctx.font = `11px "JetBrains Mono", monospace`;
+      const medLabel = appState.dispersive
+        ? `DISPERSIVE MEDIUM (n = ${appState.n.toFixed(2)}) · L = ${appState.length.toFixed(1)} mm`
+        : `NON-DISPERSIVE MEDIUM (n = 0) · PHASE-LOCKED L = ${appState.length.toFixed(1)} mm`;
+      ctx.fillText(medLabel, entryX + medW * 0.5, midY + 4);
+
+      // Output formed photons stream
+      const numPhotons = Math.max(1, Math.round(phys.efficiency * 5));
+      const outLen = w - exitX - 14;
+      ctx.strokeStyle = themeColors.d3;
+      ctx.save();
+      ctx.globalAlpha = 0.2 + 0.8 * phys.efficiency;
+      ctx.lineWidth = 1.5 + 1.5 * phys.efficiency;
+      ctx.beginPath();
+      ctx.moveTo(exitX, midY);
+      ctx.lineTo(w - 12, midY);
+      ctx.stroke();
+
+      // Animated photon wavepackets
+      for (let p = 0; p < numPhotons; p++) {
+        const phase = (simTime * 1.4 + p / numPhotons) % 1;
+        const px = exitX + 12 + phase * Math.max(20, outLen - 20);
+        const radius = 3.5 + 3.5 * phys.efficiency;
+        ctx.fillStyle = phys.efficiency >= 0.35 ? themeColors.d3 : themeColors.error;
+        ctx.beginPath();
+        ctx.arc(px, midY, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = phys.efficiency >= 0.35 ? themeColors.d3 : themeColors.error;
+      ctx.textAlign = `right`;
+      ctx.font = `10px "JetBrains Mono", monospace`;
+      ctx.fillText(`PHOTONS: ${(phys.efficiency * 100).toFixed(0)}%`, w - 10, 14);
+    }
+
+    function drawSincCanvas(phys) {
+      const prep = prepareCanvas(`canvas-sinc`);
+      if (!prep) return;
+      const ctx = prep.ctx;
+      const w = prep.w;
+      const h = prep.h;
+
+      const padL = 40;
+      const padR = 14;
+      const padT = 16;
+      const padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxX = 4 * Math.PI; // -4pi to +4pi for dklHalf
+
+      // Grid
+      ctx.strokeStyle = themeColors.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + plotW, gy);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Zero vertical axis
+      const zeroX = padL + plotW * 0.5;
+      ctx.strokeStyle = themeColors.context;
+      ctx.beginPath();
+      ctx.moveTo(zeroX, padT);
+      ctx.lineTo(zeroX, padT + plotH);
+      ctx.stroke();
+
+      // Sinc^2 curve fill + stroke
+      const pts = [];
+      const steps = 200;
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const xVal = -maxX + frac * (2 * maxX);
+        const yVal = sincSquared(xVal);
+        pts.push([padL + frac * plotW, padT + plotH - yVal * plotH]);
+      }
+
+      ctx.fillStyle = themeColors.envFill;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = themeColors.tertiary;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+        else ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      ctx.stroke();
+
+      // Current operating point crosshair
+      const clampedX = Math.max(-maxX, Math.min(maxX, phys.dklHalf));
+      const curX = padL + ((clampedX + maxX) / (2 * maxX)) * plotW;
+      const curY = padT + plotH - phys.efficiency * plotH;
+
+      ctx.strokeStyle = themeColors.primary;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(curX, padT + plotH);
+      ctx.lineTo(curX, curY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = themeColors.primary;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = themeColors.onSurface;
+      ctx.font = `10px "JetBrains Mono", monospace`;
+      ctx.textAlign = curX > padL + plotW * 0.65 ? `right` : `left`;
+      const lblX = curX > padL + plotW * 0.65 ? curX - 8 : curX + 8;
+      ctx.fillText(`η=${(phys.efficiency * 100).toFixed(1)}%`, lblX, Math.max(padT + 12, curY - 6));
+
+      // Labels
+      ctx.fillStyle = themeColors.onSurfaceVariant;
+      ctx.textAlign = `right`;
+      ctx.fillText(`100%`, padL - 6, padT + 8);
+      ctx.fillText(`50%`, padL - 6, padT + plotH * 0.5 + 3);
+      ctx.fillText(`0%`, padL - 6, padT + plotH);
+
+      ctx.textAlign = `left`;
+      ctx.fillText(`−4π`, padL, h - 8);
+      ctx.textAlign = `center`;
+      ctx.fillText(`Δk·L / 2 (rad)`, zeroX, h - 8);
+      ctx.textAlign = `right`;
+      ctx.fillText(`+4π`, padL + plotW, h - 8);
+    }
+
+    function drawSpectrumCanvas(phys) {
+      const prep = prepareCanvas(`canvas-spectrum`);
+      if (!prep) return;
+      const ctx = prep.ctx;
+      const w = prep.w;
+      const h = prep.h;
+
+      const padL = 36;
+      const padR = 16;
+      const padT = 20;
+      const padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Dynamic max frequency range
+      let maxFreq = Math.max(8, phys.fOut * 1.15);
+      for (let m = 0; m < phys.inputCount; m++) {
+        if (phys.f[m] * 1.2 > maxFreq) maxFreq = phys.f[m] * 1.2;
+      }
+      maxFreq = Math.ceil(maxFreq);
+
+      // Baseline
+      ctx.strokeStyle = themeColors.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Secondary degenerate FWM sideband markers (2f1 - f2, 2f2 - f1)
+      if (phys.inputCount >= 2) {
+        const sb1 = 2 * phys.f[0] - phys.f[1];
+        const sb2 = 2 * phys.f[1] - phys.f[0];
+        [sb1, sb2].forEach(function(sb) {
+          if (sb > 0.2 && sb <= maxFreq && Math.abs(sb - phys.fOut) > 0.08) {
+            const sx = padL + (sb / maxFreq) * plotW;
+            const sh = plotH * 0.35 * phys.efficiency;
+            ctx.strokeStyle = themeColors.context;
+            ctx.setLineDash([2, 3]);
+            ctx.beginPath();
+            ctx.moveTo(sx, padT + plotH);
+            ctx.lineTo(sx, padT + plotH - sh);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        });
+      }
+
+      // Input spectral stems
+      const waveColors = [themeColors.d1, themeColors.d2, themeColors.d3, themeColors.d4];
+      for (let m = 0; m < phys.inputCount; m++) {
+        const fx = padL + (phys.f[m] / maxFreq) * plotW;
+        const fh = phys.activeWaves[m].a * (plotH - 14);
+        ctx.strokeStyle = waveColors[m];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fx, padT + plotH);
+        ctx.lineTo(fx, padT + plotH - fh);
+        ctx.stroke();
+
+        ctx.fillStyle = waveColors[m];
+        ctx.beginPath();
+        ctx.arc(fx, padT + plotH - fh, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `10px "JetBrains Mono", monospace`;
+        ctx.textAlign = `center`;
+        ctx.fillText(`f${subDigit(m + 1)}`, fx, padT + plotH - fh - 7);
+      }
+
+      // Generated output photon stem
+      if (phys.fOut >= 0.01 && phys.fOut <= maxFreq) {
+        const ox = padL + (phys.fOut / maxFreq) * plotW;
+        const oh = Math.max(8, phys.efficiency * (plotH - 14));
+        ctx.strokeStyle = themeColors.d3;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(ox, padT + plotH);
+        ctx.lineTo(ox, padT + plotH - oh);
+        ctx.stroke();
+
+        ctx.fillStyle = themeColors.d3;
+        ctx.beginPath();
+        ctx.arc(ox, padT + plotH - oh, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `10px "JetBrains Mono", monospace`;
+        ctx.textAlign = `center`;
+        ctx.fillText(`f_out`, ox, Math.max(padT + 10, padT + plotH - oh - 8));
+      }
+
+      // Axis ticks
+      ctx.fillStyle = themeColors.onSurfaceVariant;
+      ctx.font = `10px "JetBrains Mono", monospace`;
+      ctx.textAlign = `left`;
+      ctx.fillText(`0`, padL, h - 8);
+      ctx.textAlign = `center`;
+      ctx.fillText(`Optical Frequency (units)`, padL + plotW * 0.5, h - 8);
+      ctx.textAlign = `right`;
+      ctx.fillText(`${maxFreq}`, padL + plotW, h - 8);
+    }
+
+    function refreshAll() {
+      const phys = computePhysics();
+      updateTelemetryAndMissions(phys);
+      drawSuperpositionCanvas(phys);
+      drawChamberCanvas(phys);
+      drawSincCanvas(phys);
+      drawSpectrumCanvas(phys);
+    }
+
+    function startAnimationLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const reducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+      function tick(ts) {
+        if (!lastTimestamp) lastTimestamp = ts;
+        const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+        lastTimestamp = ts;
+
+        if (appState.playing && !reducedMotion) {
+          simTime += dt * 0.25;
+        }
+        const phys = computePhysics();
+        drawSuperpositionCanvas(phys);
+        drawChamberCanvas(phys);
+        animFrameId = requestAnimationFrame(tick);
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 7. Initialisation
+    // =========================================================================
+    async function initApp() {
+      resolveThemeColors();
+      await loadSavedState();
+      renderWaveControlCards();
+      updateControlsUI();
+      updateSlideUI();
+      refreshAll();
+      startAnimationLoop();
+
+      window.addEventListener(`resize`, function() {
+        refreshAll();
+      });
+
+      document.addEventListener(`keydown`, function(e) {
+        if (e.target && (e.target.tagName === `INPUT` || e.target.tagName === `TEXTAREA`)) return;
+        if (e.key === `ArrowRight`) stepSlide(1);
+        else if (e.key === `ArrowLeft`) stepSlide(-1);
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
